@@ -1,0 +1,63 @@
+%% AI Game Glitch Investigator — system architecture
+%% Render at https://mermaid.live or with the Mermaid CLI:
+%%   mmdc -i diagrams/architecture.mmd -o assets/architecture.png
+flowchart TD
+    subgraph INPUT["Input"]
+        R["Bug report<br/>(natural language)"]
+        C["Suspect module<br/>(.py source)"]
+        T["Oracle test suite<br/>(pytest)"]
+    end
+
+    subgraph AGENT["Agentic Investigator Loop (investigator/agent.py)"]
+        direction TB
+        P["1. PERCEIVE<br/>guardrails + baseline test run"]
+        RET["2. RETRIEVE (RAG)<br/>TF-IDF over knowledge base"]
+        H["3. HYPOTHESIZE<br/>rank repair operators by pattern"]
+        A["4. ACT<br/>generate mutation candidates"]
+        V["5. VERIFY (test oracle)<br/>run tests in sandbox"]
+        REF{"6. REFLECT<br/>tests pass?"}
+        E["7. EXPLAIN<br/>grounded diagnosis + confidence"]
+    end
+
+    subgraph KB["Knowledge Base (RAG corpus)"]
+        KBDOCS["glitch-pattern docs<br/>(*.md, front-matter)"]
+    end
+
+    subgraph SUPPORT["Cross-cutting"]
+        LOG["Structured logging<br/>logs/investigator.log"]
+        GUARD["Guardrails<br/>size/AST/import limits, iteration cap"]
+        DIAG["Diagnoser<br/>offline template · optional Claude"]
+    end
+
+    subgraph OUTPUT["Output"]
+        DX["Diagnosis (grounded)"]
+        FX["Verified patch (if found)"]
+        CF["Confidence score + band"]
+        TR["Full agent trace"]
+    end
+
+    R --> P
+    C --> P
+    T --> P
+    P --> RET
+    KBDOCS -. retrieved context .-> RET
+    RET --> H
+    H --> A
+    A --> V
+    T -. oracle .-> V
+    V --> REF
+    REF -- "no: try next operator" --> A
+    REF -- "yes / operators exhausted" --> E
+    KBDOCS -. grounding .-> DIAG
+    DIAG --> E
+    E --> DX
+    E --> FX
+    E --> CF
+    E --> TR
+
+    GUARD -.-> P
+    GUARD -.-> A
+    LOG -.-> AGENT
+
+    HUMAN["👤 Human review<br/>(structural bugs & low-confidence cases)"]
+    CF -. flags .-> HUMAN
