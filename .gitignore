@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Runtime logs (the investigator writes here; keep a .gitkeep, not the log)
+logs/*.log
+
+# OS / editor
+.DS_Store
+.vscode/
