@@ -48,8 +48,11 @@ Given `(bug report, suspect module, oracle tests)` it produces:
 ## Architecture overview
 
 The system is an **agentic loop** wrapped around a **RAG retriever** and a
-**test oracle**. Full source diagram: [`diagrams/architecture.mmd`](diagrams/architecture.mmd)
-(Mermaid).
+**test oracle**.
+
+![System architecture](assets/architecture.png)
+
+_Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid)._
 
 ```
 Bug report + code + tests
