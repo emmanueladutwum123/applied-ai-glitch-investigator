@@ -1,0 +1,59 @@
+{
+  "description": "Evaluation corpus for the AI Glitch Investigator. Each entry is a small game-logic module with a known glitch (or none), an oracle test suite, a natural-language bug report, the glitch pattern we expect retrieval to surface, and whether the mutation engine is expected to auto-repair it.",
+  "samples": [
+    {
+      "id": "inverted",
+      "module_name": "inverted",
+      "module_file": "inverted.py",
+      "test_file": "inverted_test.py",
+      "report": "The guessing game gives backwards hints. When I guess a number that is clearly too low it tells me 'Too High', and when I guess too high it says 'Too Low'. The direction of the comparison feels inverted.",
+      "expected_pattern": "inverted_comparison",
+      "auto_fixable": true
+    },
+    {
+      "id": "attempts",
+      "module_name": "attempts",
+      "module_file": "attempts.py",
+      "test_file": "attempts_test.py",
+      "report": "You can never win on your final allowed attempt. With a max of 5 attempts, guessing correctly on attempt 5 is rejected. Looks like an off-by-one at the boundary of the attempt limit.",
+      "expected_pattern": "off_by_one",
+      "auto_fixable": true
+    },
+    {
+      "id": "parsing",
+      "module_name": "parsing",
+      "module_file": "parsing.py",
+      "test_file": "parsing_test.py",
+      "report": "The app crashes with a ValueError the moment the player types letters or leaves the box empty instead of a number. There is no input validation around the int() cast.",
+      "expected_pattern": "unhandled_input",
+      "auto_fixable": true
+    },
+    {
+      "id": "scoring",
+      "module_name": "scoring",
+      "module_file": "scoring.py",
+      "test_file": "scoring_test.py",
+      "report": "The score never adds up across rounds — the total is always just the last round's points. The counter seems to reset or overwrite each round instead of accumulating.",
+      "expected_pattern": "accumulator_overwrite",
+      "auto_fixable": true
+    },
+    {
+      "id": "clamping",
+      "module_name": "clamping",
+      "module_file": "clamping.py",
+      "test_file": "clamping_test.py",
+      "report": "I think the score clamp might be wrong at the edges, can you double-check the boundaries?",
+      "expected_pattern": "none",
+      "auto_fixable": false
+    },
+    {
+      "id": "history",
+      "module_name": "history",
+      "module_file": "history.py",
+      "test_file": "history_test.py",
+      "report": "A brand-new game still remembers guesses from the previous game — the history keeps items from earlier calls even though I never passed them in. State leaks between calls.",
+      "expected_pattern": "mutable_default_argument",
+      "auto_fixable": false
+    }
+  ]
+}
